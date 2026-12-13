@@ -35,7 +35,7 @@
                         <TableColumn fx:id="tipoColumn" text="Tipo" prefWidth="90"/>
                         <TableColumn fx:id="detalleColumn" text="Detalle" prefWidth="120"/>
                         <TableColumn fx:id="superficieColumn" text="m²" prefWidth="65"/>
-                        <TableColumn fx:id="estadoColumn" text="Estado" prefWidth="105"/>
+                        <TableColumn fx:id="estadoColumn" text="Estado arriendo" prefWidth="115"/>
                         <TableColumn fx:id="clienteColumn" text="Cliente" prefWidth="130"/>
                         <TableColumn fx:id="tarifaColumn" text="Tarifa mensual" prefWidth="120"/>
                     </columns>
@@ -63,18 +63,17 @@
                     <Label text="Tarifa base ($)" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
                     <TextField fx:id="tarifaField" promptText="Ej.: 50000" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
                     <Label text="Estado" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
-                    <ComboBox fx:id="estadoCombo" maxWidth="Infinity" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+                    <Label fx:id="estadoFormLabel" text="Reservado" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
                     <Label text="Cliente" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
                     <ComboBox fx:id="clienteCombo" maxWidth="Infinity" promptText="Sin asignar" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
                 </GridPane>
                 <HBox spacing="8">
-                    <Button text="Guardar" onAction="#saveBodega" styleClass="primary-button" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                    <Button text="Eliminar" onAction="#deleteBodega" styleClass="danger-button" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Button fx:id="saveButton" text="Guardar" onAction="#saveBodega" styleClass="primary-button" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Button fx:id="deleteButton" text="Eliminar" onAction="#deleteBodega" styleClass="danger-button" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
                 </HBox>
+                <Button fx:id="advanceStatusButton" text="Avanzar estado" onAction="#advanceStatus" styleClass="secondary-button" maxWidth="Infinity"/>
                 <Button text="Ver detalle de selección" onAction="#openDetailView" styleClass="secondary-button" maxWidth="Infinity"/>
                 <Button text="Limpiar formulario" onAction="#clearForm" styleClass="secondary-button" maxWidth="Infinity"/>
-                <Label text="Selecciona una fila para editarla. La tarifa mostrada incluye el recargo según el tipo."
-                       wrapText="true" styleClass="help-text"/>
             </VBox>
         </HBox>
     </center>

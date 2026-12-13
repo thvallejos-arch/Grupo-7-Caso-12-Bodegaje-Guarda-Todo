@@ -1,6 +1,7 @@
 package cl.guardatodo.dao;
 
 import cl.guardatodo.model.Bodega;
+import cl.guardatodo.model.EstadoArriendo;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
@@ -12,4 +13,5 @@ public interface BodegaDao {
     void insert(Bodega bodega) throws SQLException;
     boolean update(Bodega bodega) throws SQLException;
     boolean delete(int id) throws SQLException;
+    boolean advanceStatus(int id, EstadoArriendo estadoActual, EstadoArriendo estadoSiguiente) throws SQLException;
 }
