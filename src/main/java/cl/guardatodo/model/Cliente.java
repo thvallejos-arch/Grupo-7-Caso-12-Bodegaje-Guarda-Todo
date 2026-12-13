@@ -7,6 +7,10 @@ public class Cliente {
     private String telefono;
     private String correo;
 
+    public Cliente(String nombre, String rut) {
+        this(0, nombre, rut, "", "");
+    }
+
     public Cliente(int id, String nombre, String rut, String telefono, String correo) {
         this.id = id;
         this.nombre = nombre;

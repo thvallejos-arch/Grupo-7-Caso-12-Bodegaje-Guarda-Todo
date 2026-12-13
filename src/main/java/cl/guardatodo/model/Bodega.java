@@ -1,7 +1,6 @@
 package cl.guardatodo.model;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 public abstract class Bodega implements Facturable {
     private int id;
@@ -25,17 +24,6 @@ public abstract class Bodega implements Facturable {
 
     public abstract String getTipo();
     public abstract String getDetalleTipo();
-
-    public BigDecimal calcularTarifaMensual(BigDecimal descuentoPorcentual) {
-        if (descuentoPorcentual == null
-                || descuentoPorcentual.signum() < 0
-                || descuentoPorcentual.compareTo(new BigDecimal("100")) > 0) {
-            throw new IllegalArgumentException("El descuento debe estar entre 0 y 100 por ciento.");
-        }
-        return calcularTarifaMensual()
-                .multiply(new BigDecimal("100").subtract(descuentoPorcentual))
-                .divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP);
-    }
 
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }

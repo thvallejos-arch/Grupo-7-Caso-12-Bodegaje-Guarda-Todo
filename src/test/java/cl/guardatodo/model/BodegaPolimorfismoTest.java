@@ -19,11 +19,4 @@ class BodegaPolimorfismoTest {
         assertEquals(new BigDecimal("12500.00"), bodegas.get(1).calcularTarifaMensual());
     }
 
-    @Test
-    void aplicaDescuentoConMetodoSobrecargado() {
-        Bodega bodega = new BodegaPersonal(1, "P-1", "Personal", new BigDecimal("10"),
-                new BigDecimal("10000"), EstadoBodega.DISPONIBLE, null, "Estándar");
-
-        assertEquals(new BigDecimal("9900.00"), bodega.calcularTarifaMensual(new BigDecimal("10")));
-    }
 }
