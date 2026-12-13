@@ -1,0 +1,44 @@
+.root {
+    -fx-font-family: "System";
+    -fx-font-size: 13px;
+    -fx-background-color: #f3f6fa;
+}
+.header {
+    -fx-background-color: #173b57;
+}
+.heading {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+.subheading {
+    -fx-font-size: 14px;
+    -fx-text-fill: #d7e5ef;
+}
+.section-heading {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #173b57;
+}
+.form-card {
+    -fx-background-color: white;
+    -fx-background-radius: 8px;
+    -fx-padding: 16px;
+    -fx-effect: dropshadow(gaussian, #173b5718, 10, 0, 0, 2);
+}
+.primary-button {
+    -fx-background-color: #19775c;
+    -fx-text-fill: white;
+}
+.danger-button {
+    -fx-background-color: #a63e45;
+    -fx-text-fill: white;
+}
+.secondary-button {
+    -fx-background-color: #dce5ec;
+    -fx-text-fill: #173b57;
+}
+.help-text {
+    -fx-text-fill: #657887;
+    -fx-font-size: 11px;
+}
