@@ -38,7 +38,18 @@
     -fx-background-color: #dce5ec;
     -fx-text-fill: #173b57;
 }
-.help-text {
-    -fx-text-fill: #657887;
-    -fx-font-size: 11px;
+.table-row-cell.row-reservado {
+    -fx-background-color: #e8f1ff;
+}
+.table-row-cell.row-ocupado {
+    -fx-background-color: #e8f6e8;
+}
+.table-row-cell.row-por-desocupar {
+    -fx-background-color: #fff2d6;
+}
+.table-row-cell.row-liberado {
+    -fx-background-color: #eeeeee;
+}
+.table-row-cell:filled:selected {
+    -fx-background-color: #8aa8c2;
 }

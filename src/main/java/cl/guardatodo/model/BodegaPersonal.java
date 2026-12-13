@@ -6,7 +6,7 @@ public class BodegaPersonal extends Bodega {
     private String nivelSeguridad;
 
     public BodegaPersonal(int id, String codigo, String descripcion, BigDecimal superficieM2,
-                          BigDecimal tarifaBase, EstadoBodega estado, Cliente cliente,
+                          BigDecimal tarifaBase, EstadoArriendo estado, Cliente cliente,
                           String nivelSeguridad) {
         super(id, codigo, descripcion, superficieM2, tarifaBase, estado, cliente);
         this.nivelSeguridad = nivelSeguridad;

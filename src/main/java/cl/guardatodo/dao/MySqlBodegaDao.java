@@ -5,7 +5,7 @@ import cl.guardatodo.model.Bodega;
 import cl.guardatodo.model.BodegaComercial;
 import cl.guardatodo.model.BodegaPersonal;
 import cl.guardatodo.model.Cliente;
-import cl.guardatodo.model.EstadoBodega;
+import cl.guardatodo.model.EstadoArriendo;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -68,6 +68,9 @@ public class MySqlBodegaDao implements BodegaDao {
 
     @Override
     public void insert(Bodega bodega) throws SQLException {
+        if (bodega.getEstado() != EstadoArriendo.RESERVADO) {
+            throw new SQLException("Un arriendo nuevo debe comenzar como reservado.");
+        }
         String sql = """
                 INSERT INTO bodegas
                     (codigo, descripcion, superficie_m2, tarifa_base, estado, tipo, detalle_tipo, cliente_id)
@@ -93,23 +96,55 @@ public class MySqlBodegaDao implements BodegaDao {
         String sql = """
                 UPDATE bodegas
                 SET codigo = ?, descripcion = ?, superficie_m2 = ?, tarifa_base = ?,
-                    estado = ?, tipo = ?, detalle_tipo = ?, cliente_id = ?
-                WHERE id = ?
+                    tipo = ?, detalle_tipo = ?, cliente_id = ?
+                WHERE id = ? AND estado <> 'LIBERADO'
                 """;
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
-            setBodegaParameters(statement, bodega);
-            statement.setInt(9, bodega.getId());
+            statement.setString(1, bodega.getCodigo());
+            statement.setString(2, bodega.getDescripcion());
+            statement.setBigDecimal(3, bodega.getSuperficieM2());
+            statement.setBigDecimal(4, bodega.getTarifaBase());
+            statement.setString(5, bodega.getTipo());
+            statement.setString(6, bodega.getDetalleTipo());
+            if (bodega.getCliente() == null) {
+                statement.setNull(7, Types.INTEGER);
+            } else {
+                statement.setInt(7, bodega.getCliente().getId());
+            }
+            statement.setInt(8, bodega.getId());
             return statement.executeUpdate() == 1;
         }
     }
 
     @Override
     public boolean delete(int id) throws SQLException {
-        String sql = "DELETE FROM bodegas WHERE id = ?";
+        String sql = "DELETE FROM bodegas WHERE id = ? AND estado <> 'LIBERADO'";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, id);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    @Override
+    public boolean advanceStatus(int id, EstadoArriendo estadoActual, EstadoArriendo estadoSiguiente)
+            throws SQLException {
+        String sql = """
+                UPDATE bodegas SET estado = ?
+                WHERE id = ? AND estado = ?
+                  AND ((estado = 'RESERVADO' AND ? = 'OCUPADO')
+                    OR (estado = 'OCUPADO' AND ? = 'POR_DESOCUPAR')
+                    OR (estado = 'POR_DESOCUPAR' AND ? = 'LIBERADO'))
+                """;
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, estadoSiguiente.name());
+            statement.setInt(2, id);
+            statement.setString(3, estadoActual.name());
+            statement.setString(4, estadoSiguiente.name());
+            statement.setString(5, estadoSiguiente.name());
+            statement.setString(6, estadoSiguiente.name());
             return statement.executeUpdate() == 1;
         }
     }
@@ -154,7 +189,7 @@ public class MySqlBodegaDao implements BodegaDao {
         String descripcion = row.getString("descripcion");
         var superficie = row.getBigDecimal("superficie_m2");
         var tarifa = row.getBigDecimal("tarifa_base");
-        EstadoBodega estado = EstadoBodega.valueOf(row.getString("estado"));
+        EstadoArriendo estado = EstadoArriendo.valueOf(row.getString("estado"));
         String detalle = row.getString("detalle_tipo");
         return switch (row.getString("tipo")) {
             case "PERSONAL" -> new BodegaPersonal(id, codigo, descripcion, superficie, tarifa, estado, cliente, detalle);

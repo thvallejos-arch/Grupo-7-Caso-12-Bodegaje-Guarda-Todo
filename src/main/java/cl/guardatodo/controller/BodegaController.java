@@ -4,7 +4,7 @@ import cl.guardatodo.model.Bodega;
 import cl.guardatodo.model.BodegaComercial;
 import cl.guardatodo.model.BodegaPersonal;
 import cl.guardatodo.model.Cliente;
-import cl.guardatodo.model.EstadoBodega;
+import cl.guardatodo.model.EstadoArriendo;
 import cl.guardatodo.repository.BodegaRepository;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -16,10 +16,12 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -38,6 +40,9 @@ public class BodegaController {
     @FXML private TableColumn<Bodega, String> estadoColumn;
     @FXML private TableColumn<Bodega, String> clienteColumn;
     @FXML private TableColumn<Bodega, String> tarifaColumn;
+    @FXML private Button saveButton;
+    @FXML private Button deleteButton;
+    @FXML private Button advanceStatusButton;
     @FXML private TextField searchField;
     @FXML private TextField codigoField;
     @FXML private TextField descripcionField;
@@ -45,10 +50,10 @@ public class BodegaController {
     @FXML private TextField tarifaField;
     @FXML private TextField detalleField;
     @FXML private ComboBox<String> tipoCombo;
-    @FXML private ComboBox<EstadoBodega> estadoCombo;
     @FXML private ComboBox<Cliente> clienteCombo;
     @FXML private Label detailLabel;
     @FXML private Label formTitle;
+    @FXML private Label estadoFormLabel;
 
     private final ObservableList<Bodega> bodegas = FXCollections.observableArrayList();
     private final FilteredList<Bodega> bodegasFiltradas = new FilteredList<>(bodegas);
@@ -63,16 +68,27 @@ public class BodegaController {
         superficieColumn.setCellValueFactory(cell ->
                 new SimpleStringProperty(cell.getValue().getSuperficieM2().toPlainString()));
         estadoColumn.setCellValueFactory(cell ->
-                new SimpleStringProperty(cell.getValue().getEstado().name()));
+                new SimpleStringProperty(cell.getValue().getEstado().getNombre()));
         clienteColumn.setCellValueFactory(cell -> new SimpleStringProperty(
                 cell.getValue().getCliente() == null ? "Sin asignar" : cell.getValue().getCliente().getNombre()));
         tarifaColumn.setCellValueFactory(cell ->
                 new SimpleStringProperty(formatCurrency(cell.getValue().calcularTarifaMensual())));
         bodegaTable.setItems(bodegasFiltradas);
+        bodegaTable.setRowFactory(table -> new TableRow<>() {
+            @Override
+            protected void updateItem(Bodega bodega, boolean empty) {
+                super.updateItem(bodega, empty);
+                getStyleClass().removeAll("row-reservado", "row-ocupado",
+                        "row-por-desocupar", "row-liberado");
+                if (!empty && bodega != null) {
+                    String style = "row-" + bodega.getEstado().name()
+                            .toLowerCase(Locale.ROOT).replace('_', '-');
+                    getStyleClass().add(style);
+                }
+            }
+        });
         tipoCombo.setItems(FXCollections.observableArrayList("PERSONAL", "COMERCIAL"));
         tipoCombo.getSelectionModel().selectFirst();
-        estadoCombo.setItems(FXCollections.observableArrayList(EstadoBodega.values()));
-        estadoCombo.getSelectionModel().select(EstadoBodega.DISPONIBLE);
         tipoCombo.valueProperty().addListener((observable, oldValue, newValue) -> updateDetailPrompt(newValue));
         searchField.textProperty().addListener((observable, oldValue, newValue) -> filterRows(newValue));
         bodegaTable.getSelectionModel().selectedItemProperty().addListener(
@@ -82,6 +98,7 @@ public class BodegaController {
                     }
                 });
         updateDetailPrompt(tipoCombo.getValue());
+        updateFormControls();
     }
 
     public void setRepository(BodegaRepository repository) {
@@ -97,6 +114,10 @@ public class BodegaController {
 
     @FXML
     private void saveBodega() {
+        if (seleccionada != null && seleccionada.getEstado() == EstadoArriendo.LIBERADO) {
+            showError("Un arriendo liberado no se puede editar.", null);
+            return;
+        }
         try {
             Bodega bodega = buildFromForm();
             if (seleccionada == null) {
@@ -125,6 +146,10 @@ public class BodegaController {
             showError("Seleccione una bodega de la tabla antes de eliminar.", null);
             return;
         }
+        if (seleccionada.getEstado() == EstadoArriendo.LIBERADO) {
+            showError("Un arriendo liberado no se puede eliminar.", null);
+            return;
+        }
         Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
                 "¿Eliminar la bodega " + seleccionada.getCodigo() + "?", ButtonType.CANCEL, ButtonType.OK);
         confirmation.setHeaderText("Confirmar eliminación");
@@ -141,6 +166,39 @@ public class BodegaController {
                 showError("No se pudo eliminar la bodega.", exception.getMessage());
             }
         });
+    }
+
+    @FXML
+    private void advanceStatus() {
+        if (seleccionada == null) {
+            showError("Seleccione un arriendo para avanzar su estado.", null);
+            return;
+        }
+        if (!seleccionada.getEstado().puedeAvanzar()) {
+            showError("El arriendo ya está liberado.", null);
+            return;
+        }
+
+        int id = seleccionada.getId();
+        try {
+            if (!repository.avanzarEstado(seleccionada)) {
+                showError("No se pudo avanzar el estado. Actualice la tabla e intente de nuevo.", null);
+                refreshRows();
+                return;
+            }
+            refreshRows();
+            Bodega actualizada = bodegas.stream()
+                    .filter(bodega -> bodega.getId() == id)
+                    .findFirst().orElse(null);
+            if (actualizada == null) {
+                clearForm();
+            } else {
+                bodegaTable.getSelectionModel().select(actualizada);
+            }
+            showInfo("Estado actualizado.");
+        } catch (SQLException exception) {
+            showError("No se pudo avanzar el estado.", exception.getMessage());
+        }
     }
 
     @FXML
@@ -178,9 +236,10 @@ public class BodegaController {
         tarifaField.clear();
         detalleField.clear();
         tipoCombo.getSelectionModel().selectFirst();
-        estadoCombo.getSelectionModel().select(EstadoBodega.DISPONIBLE);
         clienteCombo.getSelectionModel().clearSelection();
         formTitle.setText("Nueva bodega");
+        estadoFormLabel.setText(EstadoArriendo.RESERVADO.getNombre());
+        updateFormControls();
     }
 
     @FXML
@@ -200,8 +259,8 @@ public class BodegaController {
         if (codigo.isEmpty() || descripcion.isEmpty() || detalle.isEmpty()) {
             throw new IllegalArgumentException("Complete código, descripción y detalle del tipo.");
         }
-        if (tipoCombo.getValue() == null || estadoCombo.getValue() == null) {
-            throw new IllegalArgumentException("Seleccione el tipo y el estado de la bodega.");
+        if (tipoCombo.getValue() == null) {
+            throw new IllegalArgumentException("Seleccione el tipo de la bodega.");
         }
 
         BigDecimal superficie;
@@ -217,12 +276,15 @@ public class BodegaController {
         }
 
         Cliente cliente = clienteCombo.getValue();
+        EstadoArriendo estado = seleccionada == null
+                ? EstadoArriendo.RESERVADO
+                : seleccionada.getEstado();
         if ("PERSONAL".equals(tipoCombo.getValue())) {
             return new BodegaPersonal(0, codigo, descripcion, superficie, tarifa,
-                    estadoCombo.getValue(), cliente, detalle);
+                    estado, cliente, detalle);
         }
         return new BodegaComercial(0, codigo, descripcion, superficie, tarifa,
-                estadoCombo.getValue(), cliente, detalle);
+                estado, cliente, detalle);
     }
 
     private void populateForm(Bodega bodega) {
@@ -234,8 +296,26 @@ public class BodegaController {
         tarifaField.setText(bodega.getTarifaBase().toPlainString());
         detalleField.setText(bodega.getDetalleTipo());
         tipoCombo.setValue(bodega.getTipo());
-        estadoCombo.setValue(bodega.getEstado());
+        estadoFormLabel.setText(bodega.getEstado().getNombre());
         clienteCombo.setValue(bodega.getCliente());
+        updateFormControls();
+    }
+
+    private void updateFormControls() {
+        boolean liberado = seleccionada != null
+                && seleccionada.getEstado() == EstadoArriendo.LIBERADO;
+        boolean haySeleccion = seleccionada != null;
+
+        codigoField.setDisable(liberado);
+        descripcionField.setDisable(liberado);
+        superficieField.setDisable(liberado);
+        tarifaField.setDisable(liberado);
+        detalleField.setDisable(liberado);
+        tipoCombo.setDisable(liberado);
+        clienteCombo.setDisable(liberado);
+        saveButton.setDisable(liberado);
+        deleteButton.setDisable(!haySeleccion || liberado);
+        advanceStatusButton.setDisable(!haySeleccion || liberado);
     }
 
     private void filterRows(String criterion) {

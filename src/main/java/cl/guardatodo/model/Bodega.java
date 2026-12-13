@@ -8,11 +8,11 @@ public abstract class Bodega implements Facturable {
     private String descripcion;
     private BigDecimal superficieM2;
     private BigDecimal tarifaBase;
-    private EstadoBodega estado;
+    private EstadoArriendo estado;
     private Cliente cliente;
 
     protected Bodega(int id, String codigo, String descripcion, BigDecimal superficieM2,
-                     BigDecimal tarifaBase, EstadoBodega estado, Cliente cliente) {
+                     BigDecimal tarifaBase, EstadoArriendo estado, Cliente cliente) {
         this.id = id;
         this.codigo = codigo;
         this.descripcion = descripcion;
@@ -35,8 +35,8 @@ public abstract class Bodega implements Facturable {
     public void setSuperficieM2(BigDecimal superficieM2) { this.superficieM2 = superficieM2; }
     public BigDecimal getTarifaBase() { return tarifaBase; }
     public void setTarifaBase(BigDecimal tarifaBase) { this.tarifaBase = tarifaBase; }
-    public EstadoBodega getEstado() { return estado; }
-    public void setEstado(EstadoBodega estado) { this.estado = estado; }
+    public EstadoArriendo getEstado() { return estado; }
+    public void setEstado(EstadoArriendo estado) { this.estado = estado; }
     public Cliente getCliente() { return cliente; }
     public void setCliente(Cliente cliente) { this.cliente = cliente; }
 }

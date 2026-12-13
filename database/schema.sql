@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS bodegas (
     descripcion VARCHAR(200) NOT NULL,
     superficie_m2 DECIMAL(8, 2) NOT NULL,
     tarifa_base DECIMAL(12, 2) NOT NULL,
-    estado ENUM('DISPONIBLE', 'OCUPADA', 'MANTENCION') NOT NULL,
+    estado ENUM('RESERVADO', 'OCUPADO', 'POR_DESOCUPAR', 'LIBERADO') NOT NULL,
     tipo ENUM('PERSONAL', 'COMERCIAL') NOT NULL,
     detalle_tipo VARCHAR(80) NOT NULL,
     cliente_id INT NULL,
@@ -42,10 +42,10 @@ INSERT IGNORE INTO clientes (nombre, rut, telefono, correo) VALUES
 
 INSERT IGNORE INTO bodegas
     (codigo, descripcion, superficie_m2, tarifa_base, estado, tipo, detalle_tipo, cliente_id)
-SELECT 'B-101', 'Bodega personal primer piso', 12.50, 50000, 'OCUPADA', 'PERSONAL', 'Reforzado', id
+SELECT 'B-101', 'Bodega personal primer piso', 12.50, 50000, 'OCUPADO', 'PERSONAL', 'Reforzado', id
 FROM clientes WHERE rut = '12.345.678-5';
 
 INSERT IGNORE INTO bodegas
     (codigo, descripcion, superficie_m2, tarifa_base, estado, tipo, detalle_tipo, cliente_id)
 VALUES ('C-201', 'Bodega comercial con acceso de carga', 32.00, 120000,
-        'DISPONIBLE', 'COMERCIAL', 'Carga', NULL);
+        'RESERVADO', 'COMERCIAL', 'Carga', NULL);

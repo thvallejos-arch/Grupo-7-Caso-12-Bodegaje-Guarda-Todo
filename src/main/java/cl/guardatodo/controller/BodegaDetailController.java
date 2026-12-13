@@ -23,7 +23,7 @@ public class BodegaDetailController {
         descripcionLabel.setText(bodega.getDescripcion());
         superficieLabel.setText(bodega.getSuperficieM2().toPlainString() + " m²");
         detalleLabel.setText(bodega.getDetalleTipo());
-        estadoLabel.setText(bodega.getEstado().name());
+        estadoLabel.setText(bodega.getEstado().getNombre());
         clienteLabel.setText(bodega.getCliente() == null ? "Sin asignar" : bodega.getCliente().getNombre());
         tarifaLabel.setText(NumberFormat.getCurrencyInstance(Locale.forLanguageTag("es-CL"))
                 .format(bodega.calcularTarifaMensual()));

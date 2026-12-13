@@ -6,7 +6,7 @@ public class BodegaComercial extends Bodega {
     private String tipoAcceso;
 
     public BodegaComercial(int id, String codigo, String descripcion, BigDecimal superficieM2,
-                           BigDecimal tarifaBase, EstadoBodega estado, Cliente cliente,
+                           BigDecimal tarifaBase, EstadoArriendo estado, Cliente cliente,
                            String tipoAcceso) {
         super(id, codigo, descripcion, superficieM2, tarifaBase, estado, cliente);
         this.tipoAcceso = tipoAcceso;
