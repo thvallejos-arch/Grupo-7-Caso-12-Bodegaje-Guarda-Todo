@@ -1,0 +1,8 @@
+.root { -fx-base: #eef1f5; -fx-font-size: 13px; }
+.titulo { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #1f4e79; }
+.button { -fx-base: #1f4e79; -fx-text-fill: white; }
+.table-row-cell.RESERVADO { -fx-background-color: #fff3b0; }
+.table-row-cell.OCUPADO { -fx-background-color: #c8e6c9; }
+.table-row-cell.POR_DESOCUPAR { -fx-background-color: #ffd6a5; }
+.table-row-cell.LIBERADO { -fx-background-color: #d9d9d9; }
+.table-row-cell:selected { -fx-background-color: -fx-selection-bar; }
